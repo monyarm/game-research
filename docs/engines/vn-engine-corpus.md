@@ -645,7 +645,7 @@ reference implementation whose size is known, and the corpus numbers apply direc
 | VileVN | [#4](https://github.com/monyarm/NovelVM/issues/4) | VileVN |
 | Ace Attorney | [#2](https://github.com/monyarm/NovelVM/issues/2) | pwaa1 and pwaa2 |
 | Cing adventures | [#87](https://github.com/monyarm/NovelVM/issues/87) | Hotel Dusk and Ghost Trick matching decomps |
-| SMT / Persona | [#12](https://github.com/monyarm/NovelVM/issues/12), [#17](https://github.com/monyarm/NovelVM/issues/17), [#26](https://github.com/monyarm/NovelVM/issues/26) | Persona 4, Persona 3 FES, Persona 1, SMT III, Digital Devil Saga decomps and the SMT 1 disassembly |
+| SMT / Persona | [#12](https://github.com/monyarm/NovelVM/issues/12), [#17](https://github.com/monyarm/NovelVM/issues/17) | Persona 4, Persona 3 FES, Persona 1, SMT III, Digital Devil Saga decomps and the SMT 1 disassembly |
 | Danganronpa | [#32](https://github.com/monyarm/NovelVM/issues/32) | DISTRUST |
 | Tokimeki Memorial | [#70](https://github.com/monyarm/NovelVM/issues/70), [#72](https://github.com/monyarm/NovelVM/issues/72) | the PlayStation matching decomp (the PC Engine and TM2 builds are not covered) |
 | SNATCHER | [#54](https://github.com/monyarm/NovelVM/issues/54) | the PC Engine disassembly, on top of the Mega CD engine already shipped |
@@ -677,9 +677,20 @@ is why the note cannot be read as "most of the backlog is cheap".
 - Modern console titles with no decompilation: [#34](https://github.com/monyarm/NovelVM/issues/34) Zero Escape, [#31](https://github.com/monyarm/NovelVM/issues/31) Devil Survivor, [#23](https://github.com/monyarm/NovelVM/issues/23) Etrian Odyssey, [#20](https://github.com/monyarm/NovelVM/issues/20) SMT V, [#19](https://github.com/monyarm/NovelVM/issues/19) Metaphor, [#22](https://github.com/monyarm/NovelVM/issues/22) Soul Hackers 2, [#25](https://github.com/monyarm/NovelVM/issues/25) Persona 5 Tactica, [#21](https://github.com/monyarm/NovelVM/issues/21) Persona 5 Strikers, [#24](https://github.com/monyarm/NovelVM/issues/24) Tokyo Mirage Sessions, [#28](https://github.com/monyarm/NovelVM/issues/28) Three Houses, [#27](https://github.com/monyarm/NovelVM/issues/27) Fire Emblem 3DS, [#33](https://github.com/monyarm/NovelVM/issues/33) Engage, [#29](https://github.com/monyarm/NovelVM/issues/29) Catherine.
 - Umbrella and infrastructure rather than engines: [#43](https://github.com/monyarm/NovelVM/issues/43), [#1](https://github.com/monyarm/NovelVM/issues/1), [#38](https://github.com/monyarm/NovelVM/issues/38), [#40](https://github.com/monyarm/NovelVM/issues/40). The ai5 family ([#35](https://github.com/monyarm/NovelVM/issues/35), [#113](https://github.com/monyarm/NovelVM/issues/113)) is measured but excluded from these tables by an earlier decision to keep the corpus free of it.
 
-Two honest edges. A handful of titles have public source this corpus did **not** measure —
-SMT IV, Raidou, SMT Strange Journey, TWEWY and Solatorobo decomps, and the Ace Attorney
-kiosk demo — so they are neither in the first table nor truly "nothing public". And
+Two honest edges. A handful of titles have public source this corpus did **not** measure,
+so they are neither in the first table nor truly "nothing public":
+
+| Title | Issue | Public source, unmeasured |
+| --- | --- | --- |
+| Devil Summoner: Raidou 1+2 | [#26](https://github.com/monyarm/NovelVM/issues/26) | `Megami-Decomps/raidou-decomp`, PS2 C, no licence, per-unit progress only |
+| SMT IV / IV Apocalypse | — | `Megami-Decomps/smt4-decomp`, 3DS C++, ~24 % code |
+| SMT Strange Journey | — | `watamelonman/smtsj-decomp`, NDS, 54 % code, `UniteEvent` event tasks |
+| The World Ends With You | — | `Yotona/twewy`, NDS, CC0-1.0, 54 % fuzzy / 23 % linked, `Engine/Text` and talk-event tasks |
+| Solatorobo | — | `GhostNoodl/solatorobo-decomp`, NDS, CC0-1.0, 98 % code — the richest NDS engine source found: message queue, text windows, step-script lists |
+| Ace Attorney (kiosk demo) | [#2](https://github.com/monyarm/NovelVM/issues/2) | `atasro2/pwaa3demo`, GameCube, a demo rather than a shipped game |
+
+These matter for the Atlus rows because they are the same event-VM architecture, but they
+were surfaced after the measuring pass and are counted nowhere above. And
 [#81](https://github.com/monyarm/NovelVM/issues/81) Clock Tower and [#68](https://github.com/monyarm/NovelVM/issues/68) Policenauts have static-recompilation ports but
 no readable engine source, which is the third category with a footnote.
 
