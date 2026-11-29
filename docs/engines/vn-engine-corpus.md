@@ -205,14 +205,34 @@ cost from zero.
 are the Mega CD backends of the same abstraction, so this becomes a PCE backend rather than a
 new subsystem.
 
-`Observed`: the script opcode set is **not hardcoded in NovelVM** — `script.cpp` builds its
-table from the disc's own `funcTbl` (`_opcodes.push_back(ScriptEngineOpcode(in[0], in[1], …))`),
-so both the opcode list and its operand lengths come from game data. That means the PCE release
-brings its own table, and its scripts will run through the same interpreter if the PCE table is
-a subset — which the source is consistent with but does not prove: the text/display dispatcher
-in `dialogue.asm` handles eight control codes (`F8`, `F9`, `FB`, `FC`, `FD`, `FE`, `20`, and a
-tile index), a smaller set than the Mega CD scripts use. Verifying it properly needs the Mega CD
-script tables, which are not in the local library (the only Mega CD disc here is Ranma 1-2).
+`Observed`: the two ports share one dialogue control-byte encoding. This was the open
+question — whether the PCE script set is contained in the Mega CD one — and it can be
+settled from the two implementations rather than from a disc, because NovelVM's
+`text_scd.cpp` parses the same bytes the PCE `dialogue.asm` does:
+
+| Byte | Mega CD (`engines/snatcher/text_scd.cpp`) | PC Engine (`home/dialogue.asm`) |
+| --- | --- | --- |
+| `F8` | `_pscr_wd = READ_BE_INT16(s)` — video anchor, 16-bit operand | `A → $3F32, B → $3F33` — VRAM anchor reset |
+| `F9` | `_pscr_byt3 = *s++` — style/colour byte | `XX → $347F` — style/colour flag byte |
+| `FA` | two bytes to `_pscr_byt1/2`, sets `_block` — window mode | `A → $347D, B → $347E`, sets `$347C` — window mode |
+| `FB` | `_curX`, `_curY` from two bytes — cursor reposition | `A → $347A, B → $347B` — cursor reposition |
+| `FC` | `_printDelay` from one byte — inter-character delay | `XX → $3478` countdown, `$3479` reload |
+| `FD` | newline: `_curY += 9`, `_curX = 24`, plus one byte | `INC $347B`, `STZ $347A` — newline |
+| `FE` | `_color = *s++` | `XX → $3473` — VRAM column |
+| `FF`, `F7` | end of text; fixed-width-glyph flag | absent |
+| `< 32` | adds a tile offset | tile index, same idea |
+
+`Observed`: `F8`–`FD` agree on both operand count and meaning in two independently written
+implementations, so the PCE dialect is the ancestor of the Mega CD one and not a parallel
+design. `FE` is the one byte that changed meaning, and `FF`/`F7` are additions on the Sega
+CD side — i.e. the PCE set is a subset apart from `FE`.
+
+`Observed`: the *script* opcode set is **not hardcoded in NovelVM** — `script.cpp` builds
+its table from the disc's own `funcTbl` (`_opcodes.push_back(ScriptEngineOpcode(in[0], in[1], …))`),
+so both the opcode list and its operand lengths come from game data, and the PCE release
+brings its own table. That part still cannot be checked without a Mega CD disc, since the
+only one in the library is Ranma 1-2; but the dialogue layer, which is where a port would
+have to guess, is now known rather than assumed.
 
 `Observed`: the repository disassembles **one scene** (`scene5.asm`, 3,833 lines), not the full
 game, so it cannot answer whether the PCE build has scenes the Mega CD build lacks. What it does
@@ -420,6 +440,14 @@ Six further PS2 titles existed only as `.chd` disc images and had to be unpacked
 the executable could be measured. PS2 executables carry no file extension, so they only
 turn up by name pattern.
 
+Two more images were attempted and failed the normal CD and DVD extractors, so they were
+dumped raw instead. Neither added a row, and that is the finding: `D.C.II P.S.` Disc 1
+(`SLPM_669.22`) is **byte-identical** to the Disc 2 executable already in the table below
+(md5 `acdce6f5…`), and the `Zero no Tsukaima: Koakuma to Harukaze no Concerto` image
+carries `SLPS_257.08`, byte-identical to the local copy already measured above
+(md5 `e42e4f07…`). `Observed`: where a PS2 game spans several discs they usually share one
+program, so a per-disc executable count overstates the code.
+
 | Title | Executable | Total | Code | Middleware found | ≈ LOC (10 B/line) |
 | --- | --- | ---: | ---: | --- | ---: |
 | D.C.II P.S. (Disc 2) | `SLPM_669.23` | 4,702,272 | 356,056 | libpad, libmc, libdma; 4.3 MB `.data` | ≈36,000 |
@@ -435,14 +463,25 @@ is a zeroed `.data` work buffer (≈1 % non-zero bytes, longest zero run 3.2 MB)
 `.text` sections are also only 4.3 % identical by 32-bit word, so despite the shared name
 they are not the same build.
 
-**Flat images are the norm, not the exception.** Five of the thirteen PS2 executables
-measured here (Sugar Sugar Rune, Meitantei Evangelion, Mai-Otome HiME, Last Escort, S.Y.K
-Renshouden) are a single unnamed `WAX` section covering the whole load image, with no
-symbols and no code/data boundary in the section table. S.Y.K is the extreme case: an
-8 MB executable of which 5.98 MB is one section, followed by a 2 MB zero gap and the
-section header table. Those five are all from smaller publishers and build toolchains,
-while every Atlus, Princess Soft and Zero no Tsukaima executable kept its sections — so
-the ability to measure a PS2 binary at all depends on who built it.
+**Merged load images are the norm, not the exception.** Five of the fifteen PS2
+executables measured here (Sugar Sugar Rune, Meitantei Evangelion, Mai-Otome HiME, Last
+Escort, S.Y.K Renshouden) are ELF files with a valid section table and *one* `PROGBITS`
+section carrying all three of `ALLOC`, `WRITE` and `EXECINSTR` — text, read-only data and
+data welded into a single 1–6 MB load segment with an empty `.symtab`. There is no flag,
+address or size in the headers that separates code from data, so the code column is left
+blank for those five rather than estimated from the image size. They are all from smaller
+publishers and build toolchains, while every Atlus, Princess Soft and Zero no Tsukaima
+executable kept its sections — so whether a PS2 binary can be measured at all depends on
+who built it.
+
+`Observed`: S.Y.K is the extreme case and also corrects a guess in an earlier draft. Its
+8 MB file is 5.98 MB of merged load image followed not by padding but by **2.09 MB of
+CodeWarrior debug information**: a `.debug` section of 1,674,752 bytes holding 26,493
+length-prefixed names and source paths (`D:\ADV\…\SYKFDBASIC\SP_SYSTEM\CollisionLIB.cpp`,
+`MGP_SYSTEM_DATA`, `PACKET_DMA_DAT`) plus a 414,740-byte `.line` section. So the build was
+not stripped of debug names at all; only the symbol *index* is missing. Recovering
+function boundaries from those names would need a CodeWarrior name-pool parser, which is
+why this row still has no code figure — the information is there, the reader is not.
 
 ### PSP
 
@@ -470,15 +509,27 @@ Two further titles existed only as PSP disc images and were unpacked the same wa
 | --- | --- | ---: | ---: | ---: | --- | ---: |
 | Madoka Magica Portable | `EBOOT.BIN` | 3,260,116 | 2,700,284 | 553,236 | CRI ADX | ≈270,000 |
 | Suzumiya Haruhi no Yakusoku | `EBOOT.BIN` | 1,706,124 | 872,236 | 414,132 | CRI ADX | ≈87,000 |
+| Ore no Imouto Portable (Disc 1) | `EBOOT.BIN` | 3,524,608 | 2,139,688 | 361,553 | CRI ADX | ≈214,000 |
 
 `Observed`: these two are 2.7× apart for the same generation of hardware and the same
 middleware, which is the widest spread inside the PSP set — anime-licence tie-in titles
 range from ~35,000 to ~270,000 lines of engine code in exactly the same format.
 
-A third disc-image title (Ore no Imouto, disc 1) was **not** measured: its `EBOOT.BIN` is
-encrypted and PPSSPP refuses to boot a stripped disc tree containing only
-`SYSDIR`/`PARAM.SFO` ("CPU_Init didn't recognize file"), so the decrypt route needs the
-complete image rather than the extracted module.
+Ore no Imouto needed two corrections before it could be measured, and both are worth
+recording because the first diagnosis was wrong. Extracting `PSP_GAME/SYSDIR/*` (rather
+than the selective filter used earlier) works fine and yields a `BOOT.BIN` of 3,524,257
+bytes — of which **every byte is zero**, a placeholder. The only program is the
+Kirk-encrypted `EBOOT.BIN`, and the earlier failure was not a decryption problem at all:
+the extracted tree was simply too incomplete for the loader, whose first complaint is about
+the missing `BOOT.BIN` payload rather than about the cipher. Booting the complete image in
+PPSSPP with `DumpFileTypes = 1` writes the decrypted module to `PSP/SYSTEM/DUMP/<DISCID>_EBOOT.BIN`,
+which is the file measured above.
+
+`Observed`: the copy available is an English-patched repack (`EBOOT.BIN` dated 2015 inside
+a 2012 disc), so 2,139,688 bytes is the patched build and an upper bound on the retail
+executable. It is also the largest anime-licence PSP program in this set — 61 % of its
+image is code, against 83 % for Madoka and 51 % for Haruhi — and at ~214,000 lines it sits
+between Persona 1 (~156,000) and Persona 3 Portable (~365,000).
 
 `Observed`: Tiger & Bunny is the odd one out — 632,692 B of code against 3.6 MB of
 `data` and 19.5 MB of `bss`. That is a compressed payload decompressed into memory at
