@@ -682,7 +682,7 @@ so they are neither in the first table nor truly "nothing public":
 
 | Title | Issue | Public source, unmeasured |
 | --- | --- | --- |
-| Devil Summoner: Raidou 1+2 | [#26](https://github.com/monyarm/NovelVM/issues/26) | `Megami-Decomps/raidou-decomp`, PS2 C, no licence, per-unit progress only |
+| Devil Summoner: Raidou 1+2 | [#26](https://github.com/monyarm/NovelVM/issues/26) | `Megami-Decomps/raidou-decomp`, PS2 C, no licence — 34.9 % of Raidou 1's functions (24.3 % of bytes) and 30.3 % of Raidou 2's, but 66.7 % of the shared tree |
 | SMT IV / IV Apocalypse | — | `Megami-Decomps/smt4-decomp`, 3DS C++, ~24 % code |
 | SMT Strange Journey | — | `watamelonman/smtsj-decomp`, NDS, 54 % code, `UniteEvent` event tasks |
 | The World Ends With You | — | `Yotona/twewy`, NDS, CC0-1.0, 54 % fuzzy / 23 % linked, `Engine/Text` and talk-event tasks |
@@ -690,7 +690,27 @@ so they are neither in the first table nor truly "nothing public":
 | Ace Attorney (kiosk demo) | [#2](https://github.com/monyarm/NovelVM/issues/2) | `atasro2/pwaa3demo`, GameCube, a demo rather than a shipped game |
 
 These matter for the Atlus rows because they are the same event-VM architecture, but they
-were surfaced after the measuring pass and are counted nowhere above. And
+were surfaced after the measuring pass and are counted nowhere above.
+
+`Observed`: Raidou is the clearest case of "worth mentioning, but usable only in part", so
+it is worth stating what the 34.9 % is made of. The repo counts 9,109 `INCLUDE_ASM` against
+about 3,907 C function definitions, and the assembly is concentrated exactly where a port
+would expect trouble: auto-split `code_*.c` files and battle/effect code
+(`raidou2/code_003648C0.c` is 502 asm blocks in 3,975 lines). But the parts that matter for
+a visual novel are the most complete: `src/shared/script/scrTraceCode.c` (784 lines, **zero**
+`INCLUDE_ASM`) is the opcode dispatcher over a 544-entry `scrCommandTable`, the FLW0
+container parser in `dds3SequenceList_00111FF8.c` handles `PROCTABLE`/`LABELTABLE`/
+`SCRDATA`/`MESSAGE`/`STRINGS`, 279 `fldCommand_*`/`evtCommand_*` handlers are in C against
+33 still in assembly, and `itfMesManager.c` (4,916 lines) is the message manager with
+`ChkWaitTag`, `Select` and window phases. The one real bite is that the 544-entry command
+table itself is `INCLUDE_RODATA`, so the opcode-to-handler mapping has to come from the
+retail binary even though the handler names survive in `config/*/symbol_addrs.txt`.
+
+`Inferred`: as a port scaffold that is far too early — two thirds of each game is still
+assembly, including the battle system and every SDK boundary — but as a *reference for
+reimplementing an Atlus event VM* it is the best readable source in this corpus, better
+than the Persona 4 decomp for this purpose because the script layer there is mixed into a
+100 %-matched tree while here it is the part that was finished first. And
 [#81](https://github.com/monyarm/NovelVM/issues/81) Clock Tower and [#68](https://github.com/monyarm/NovelVM/issues/68) Policenauts have static-recompilation ports but
 no readable engine source, which is the third category with a footnote.
 
