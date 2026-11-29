@@ -622,23 +622,66 @@ one; the code was dropped deliberately, not lost. Extracting `main.dol` needs an
 
 ### How these map onto the NovelVM backlog
 
-`Observed`: the measured binaries correspond to open backlog issues as follows — Persona 4
-and Persona 3 FES and Persona 3 Portable and Persona 1/P2 [#12](https://github.com/monyarm/NovelVM/issues/12)
-and [#17](https://github.com/monyarm/NovelVM/issues/17); Zero no Tsukaima PS2
-[#48](https://github.com/monyarm/NovelVM/issues/48); Sugar Sugar Rune
-[#60](https://github.com/monyarm/NovelVM/issues/60); Love Hina
-[#49](https://github.com/monyarm/NovelVM/issues/49); Fate/Extra
-[#30](https://github.com/monyarm/NovelVM/issues/30); Code Geass: Lost Colors
-[#90](https://github.com/monyarm/NovelVM/issues/90); Meitantei Conan
-[#77](https://github.com/monyarm/NovelVM/issues/77); Tiger & Bunny
-[#89](https://github.com/monyarm/NovelVM/issues/89); Evangelion Girl Friend
-[#47](https://github.com/monyarm/NovelVM/issues/47); and the ai5 Windows titles
-[#35](https://github.com/monyarm/NovelVM/issues/35), which are measured but excluded from
-the tables below.
+The corpus exists to answer a question about the backlog, so here it is asked directly.
+NovelVM carries **102 open engine requests**; each falls into one of three states, and the
+state decides how much of the work a port starts from.
 
-Of those, Zero no Tsukaima (Soalo) and Sugar Sugar Rune (HoneyBee) already have engine
-pages on this site; the Persona, Fate/Extra, Code Geass, Conan, Tiger & Bunny and
-Evangelion figures are the first measurement of those executables recorded here.
+**Engine source exists and is measured here.** For these the port begins from a working
+reference implementation whose size is known, and the corpus numbers apply directly.
+
+| Engine | Issues | What was measured |
+| --- | --- | --- |
+| KiriKiri | [#16](https://github.com/monyarm/NovelVM/issues/16), [#45](https://github.com/monyarm/NovelVM/issues/45) | KiriKiri Z (113,725 engine lines), KiriKiri 2, the SDL2 port (35,863) |
+| NScripter | [#15](https://github.com/monyarm/NovelVM/issues/15) | ONScripter and its forks |
+| BGI / Ethornell | [#11](https://github.com/monyarm/NovelVM/issues/11) | OpenBGI, ethornell-rs |
+| SiglusEngine | [#18](https://github.com/monyarm/NovelVM/issues/18) | siglus-rs (376k engine after 66k third-party and 66k data are bucketed out) |
+| MAGES. | [#9](https://github.com/monyarm/NovelVM/issues/9) | Impacto |
+| RealLive | [#3](https://github.com/monyarm/NovelVM/issues/3) | rlvm |
+| AliceSoft System 3.x | [#5](https://github.com/monyarm/NovelVM/issues/5) | xsystem35-sdl2 |
+| AliceSoft System 4 | [#8](https://github.com/monyarm/NovelVM/issues/8) | xsystem4 |
+| N2System | [#110](https://github.com/monyarm/NovelVM/issues/110) | libnpengine |
+| Xuse / XLVNS | [#6](https://github.com/monyarm/NovelVM/issues/6) | the reconstructed engine sources |
+| iKura / GDL | [#93](https://github.com/monyarm/NovelVM/issues/93) | ikuradroid |
+| VileVN | [#4](https://github.com/monyarm/NovelVM/issues/4) | VileVN |
+| Ace Attorney | [#2](https://github.com/monyarm/NovelVM/issues/2) | pwaa1 and pwaa2 |
+| Cing adventures | [#87](https://github.com/monyarm/NovelVM/issues/87) | Hotel Dusk and Ghost Trick matching decomps |
+| SMT / Persona | [#12](https://github.com/monyarm/NovelVM/issues/12), [#17](https://github.com/monyarm/NovelVM/issues/17), [#26](https://github.com/monyarm/NovelVM/issues/26) | Persona 4, Persona 3 FES, Persona 1, SMT III, Digital Devil Saga decomps and the SMT 1 disassembly |
+| Danganronpa | [#32](https://github.com/monyarm/NovelVM/issues/32) | DISTRUST |
+| Tokimeki Memorial | [#70](https://github.com/monyarm/NovelVM/issues/70), [#72](https://github.com/monyarm/NovelVM/issues/72) | the PlayStation matching decomp (the PC Engine and TM2 builds are not covered) |
+| SNATCHER | [#54](https://github.com/monyarm/NovelVM/issues/54) | the PC Engine disassembly, on top of the Mega CD engine already shipped |
+
+**Executable measured, no public engine source.** Here the engine has to be written, but
+the corpus says exactly how large it is, and the middleware inside it is identified.
+
+| Title | Issue | Measured |
+| --- | --- | --- |
+| Zero no Tsukaima (three discs) | [#48](https://github.com/monyarm/NovelVM/issues/48) | 976k–1,022k bytes of code, Squirrel inside |
+| Ore no Imouto Portable | [#63](https://github.com/monyarm/NovelVM/issues/63) | 2,139,688 bytes, CRI ADX |
+| Sugar Sugar Rune | [#60](https://github.com/monyarm/NovelVM/issues/60) | 3,096,752 bytes, merged load image |
+| Fate/Extra CCC | [#30](https://github.com/monyarm/NovelVM/issues/30) | PSP EBOOT |
+| Code Geass: Lost Colors | [#90](https://github.com/monyarm/NovelVM/issues/90) | 968,856 bytes |
+| Meitantei Conan | [#77](https://github.com/monyarm/NovelVM/issues/77) | 675,700 bytes |
+| Tiger & Bunny | [#89](https://github.com/monyarm/NovelVM/issues/89) | 632,692 bytes against 3.6 MB of data |
+| Detective Evangelion | [#47](https://github.com/monyarm/NovelVM/issues/47) | 3,710,768 bytes, merged load image |
+| Love Hina | [#49](https://github.com/monyarm/NovelVM/issues/49) | Gorgeous on PS2 (815,744 bytes) and Advance on GBA |
+| Bible Black (A98SYS) | [#64](https://github.com/monyarm/NovelVM/issues/64) | `bblack.exe` |
+| Ranma 1/2 | [#57](https://github.com/monyarm/NovelVM/issues/57), [#58](https://github.com/monyarm/NovelVM/issues/58) | Mega CD and PC Engine images, size only |
+
+**Nothing public.** No engine source exists and no executable was measured, so the port is
+from scratch with only reverse engineering to start from. This is the largest group, and it
+is why the note cannot be read as "most of the backlog is cheap".
+
+- Famicom and PC-98 adventures: [#80](https://github.com/monyarm/NovelVM/issues/80) Portopia, [#79](https://github.com/monyarm/NovelVM/issues/79) Time Twist, [#78](https://github.com/monyarm/NovelVM/issues/78) Shin Onigashima, [#39](https://github.com/monyarm/NovelVM/issues/39) Famicom Detective Club, [#41](https://github.com/monyarm/NovelVM/issues/41) Otogirisou, [#82](https://github.com/monyarm/NovelVM/issues/82) Play Novel: Silent Hill, [#83](https://github.com/monyarm/NovelVM/issues/83) Sakura Card Hen.
+- Buyer's-guide titles with no readable engine: [#56](https://github.com/monyarm/NovelVM/issues/56), [#59](https://github.com/monyarm/NovelVM/issues/59), [#76](https://github.com/monyarm/NovelVM/issues/76) Lupin III, [#75](https://github.com/monyarm/NovelVM/issues/75) Wingman, [#73](https://github.com/monyarm/NovelVM/issues/73) Gintama, [#71](https://github.com/monyarm/NovelVM/issues/71) Gundam, [#69](https://github.com/monyarm/NovelVM/issues/69) Sailor Moon, [#74](https://github.com/monyarm/NovelVM/issues/74) Graduation, [#46](https://github.com/monyarm/NovelVM/issues/46) Princess Maker, [#84](https://github.com/monyarm/NovelVM/issues/84) True Love, [#85](https://github.com/monyarm/NovelVM/issues/85) Mugen Yasoukyoku, [#86](https://github.com/monyarm/NovelVM/issues/86) San Shimai, [#88](https://github.com/monyarm/NovelVM/issues/88) Love Plus, [#67](https://github.com/monyarm/NovelVM/issues/67) Rosario to Vampire, [#66](https://github.com/monyarm/NovelVM/issues/66) Otome Game no Hametsu Flag, [#65](https://github.com/monyarm/NovelVM/issues/65) Toradora, [#62](https://github.com/monyarm/NovelVM/issues/62) Ar Nosurge, [#61](https://github.com/monyarm/NovelVM/issues/61) Ar tonelico, [#44](https://github.com/monyarm/NovelVM/issues/44) 428.
+- JP PC engines with no public reimplementation: [#100](https://github.com/monyarm/NovelVM/issues/100) AliceSoft SYSTEM1/2 (3.x is measured above; 1 and 2 are not), [#109](https://github.com/monyarm/NovelVM/issues/109) Majiro, [#108](https://github.com/monyarm/NovelVM/issues/108) UK2, [#107](https://github.com/monyarm/NovelVM/issues/107) AVG32, [#14](https://github.com/monyarm/NovelVM/issues/14) AQUAPLUS, [#13](https://github.com/monyarm/NovelVM/issues/13) Nitroplus, [#10](https://github.com/monyarm/NovelVM/issues/10) CatSystem2, [#95](https://github.com/monyarm/NovelVM/issues/95) Crowd, [#94](https://github.com/monyarm/NovelVM/issues/94) Windy, [#96](https://github.com/monyarm/NovelVM/issues/96)/[#37](https://github.com/monyarm/NovelVM/issues/37) C's Ware, [#97](https://github.com/monyarm/NovelVM/issues/97) will, [#53](https://github.com/monyarm/NovelVM/issues/53) D.O., [#52](https://github.com/monyarm/NovelVM/issues/52) ZyX, [#51](https://github.com/monyarm/NovelVM/issues/51) Fairytale, [#50](https://github.com/monyarm/NovelVM/issues/50) J.B. Harold, [#98](https://github.com/monyarm/NovelVM/issues/98) JAST USA, [#101](https://github.com/monyarm/NovelVM/issues/101) Milky House, [#102](https://github.com/monyarm/NovelVM/issues/102) Koihime, [#36](https://github.com/monyarm/NovelVM/issues/36) Four-Nine, [#91](https://github.com/monyarm/NovelVM/issues/91) School Days.
+- Modern console titles with no decompilation: [#34](https://github.com/monyarm/NovelVM/issues/34) Zero Escape, [#31](https://github.com/monyarm/NovelVM/issues/31) Devil Survivor, [#23](https://github.com/monyarm/NovelVM/issues/23) Etrian Odyssey, [#20](https://github.com/monyarm/NovelVM/issues/20) SMT V, [#19](https://github.com/monyarm/NovelVM/issues/19) Metaphor, [#22](https://github.com/monyarm/NovelVM/issues/22) Soul Hackers 2, [#25](https://github.com/monyarm/NovelVM/issues/25) Persona 5 Tactica, [#21](https://github.com/monyarm/NovelVM/issues/21) Persona 5 Strikers, [#24](https://github.com/monyarm/NovelVM/issues/24) Tokyo Mirage Sessions, [#28](https://github.com/monyarm/NovelVM/issues/28) Three Houses, [#27](https://github.com/monyarm/NovelVM/issues/27) Fire Emblem 3DS, [#33](https://github.com/monyarm/NovelVM/issues/33) Engage, [#29](https://github.com/monyarm/NovelVM/issues/29) Catherine.
+- Umbrella and infrastructure rather than engines: [#43](https://github.com/monyarm/NovelVM/issues/43), [#1](https://github.com/monyarm/NovelVM/issues/1), [#38](https://github.com/monyarm/NovelVM/issues/38), [#40](https://github.com/monyarm/NovelVM/issues/40). The ai5 family ([#35](https://github.com/monyarm/NovelVM/issues/35), [#113](https://github.com/monyarm/NovelVM/issues/113)) is measured but excluded from these tables by an earlier decision to keep the corpus free of it.
+
+Two honest edges. A handful of titles have public source this corpus did **not** measure —
+SMT IV, Raidou, SMT Strange Journey, TWEWY and Solatorobo decomps, and the Ace Attorney
+kiosk demo — so they are neither in the first table nor truly "nothing public". And
+[#81](https://github.com/monyarm/NovelVM/issues/81) Clock Tower and [#68](https://github.com/monyarm/NovelVM/issues/68) Policenauts have static-recompilation ports but
+no readable engine source, which is the third category with a footnote.
 
 ## Middleware and static libraries actually present
 
