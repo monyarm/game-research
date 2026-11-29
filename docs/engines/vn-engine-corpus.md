@@ -30,9 +30,9 @@ measurements instead of guesses.
 
 Two independent data sets are combined:
 
-1. **Source side** — 43 public projects: 29 that either *are* a visual novel engine
+1. **Source side** — 46 public projects: 29 that either *are* a visual novel engine
    (released source or a port) or *reimplement* one (a playable rewrite, or a matching
-   decompilation that reproduces the original binary function by function), 2 retro-console
+   decompilation that reproduces the original binary function by function), 5 retro-console
    visual novel disassemblies, plus 12 console JRPG decompilations measured the same way
    because their script interpreters are the closest readable analogue to a visual novel's
    command VM.
@@ -95,7 +95,8 @@ included), so they are directly comparable across languages.
 | [ikuradroid](https://github.com/VienDesuPorting/ikuradroid) | Ikura / VileVN port | port of released source | GPL-3.0 | `2dbde94` | 94,770 | 8,994 | — | — | 1,356,108 | — | — |  |
 | [xsystem4](https://github.com/nunuhara/xsystem4) | AliceSoft System 4 | reimplementation | GPL-2.0 | `d3f93bc` | 74,553 | — | — | — | 1,135 | — | — |  |
 | [Danganronpa decompilation](https://github.com/Pucas01/DISTRUST) | Spike Chunsoft Danganronpa (PSP) | matching decomp | CC0-1.0 | `5526cd4` | 53,201 | — | — | — | — | — | 25,814 |  |
-| [Ace Attorney 2 decompilation](https://github.com/atasro2/pwaa2) | Capcom AA (GBA) | matching decomp | none | `91cd5f6` | 42,838 | — | — | — | — | — | 9,242 |  |
+| [Ace Attorney 2 decompilation](https://github.com/atasro2/pwaa2) | Snatcher (PC Engine CD) | a few thousand lines of PCE text/scene backend on the shipped Mega CD engine | same game, weaker hardware; most of its 7,849-line engine is video, audio and saves ScummVM replaces |
+| Capcom AA (GBA) | matching decomp | none | `91cd5f6` | 42,838 | — | — | — | — | — | 9,242 |  |
 | [rlvm](https://github.com/eglaysher/rlvm) | RealLive | reimplementation | GPL-3.0 | `e38cda7` | 42,479 | 2,138 | — | — | 83,260 | — | 9,213 |  |
 | [xsystem35-sdl2](https://github.com/kichikuou/xsystem35-sdl2) | AliceSoft System 3.x | reimplementation | GPL-2.0 | `4cabebf` | 41,053 | 2,813 | — | — | — | — | — |  |
 | [KiriKiri SDL2 port](https://github.com/krkrz/krkrsdl2) | KiriKiri | port of released source | MIT | `8cea182` | 35,863 | 670 | — | — | — | 1,371 | — |  |
@@ -164,6 +165,9 @@ assembly, and both are small:
 | --- | --- | ---: | ---: | --- |
 | Sakura Wars GB2 | Game Boy Color | 2,567 | 109,866 | disassembly plus script extraction/rebuild tooling |
 | Snatcher | PC Engine CD | 7,849 | 3,833 scene + 1,135 dialogue | annotated HuC6280 disassembly of the ADV interpreter |
+| Deja Vu I + II | Game Boy Color | not separable | 68,466 + 54,849 resource JSON | 67 ROM bank dumps, 16,385 lines each, code and data interleaved |
+| Pocket Love | Game Boy | 24,859 code banks | 23,214 script + 19,463 text + 4,263 flags | RGBDS disassembly with an in-tree graphics extractor |
+| Resident Evil Gaiden | Game Boy Color | 150,539 across 13 banks | 58,647 text + 210,849 map + 443,730 graphics | full disassembly; a separate MIT static recompilation exists |
 
 The engine is tiny because there is almost nothing between the script and the
 hardware: text windows, a command interpreter, and a bitmap loader. The *content*
@@ -181,6 +185,44 @@ Portopia, Shin Onigashima, Sakura Wars on PlayStation, EVE Burst Error and the
 console versions of YU-NO is translation tooling, format notes, or static
 recompilations that emit machine-generated C. Those are documentation sources, not
 port scaffolds, and none of them are counted here.
+
+### Snatcher on PC Engine: a delta on the engine NovelVM already ships
+
+The PC Engine disassembly is not a fifteenth engine to write. NovelVM already implements
+Snatcher's Mega CD release (`engines/snatcher`, 14,589 lines), and the PCE release is the same
+game on weaker hardware, so the question is what the PCE source adds rather than what it would
+cost from zero.
+
+| PCE module | Lines | Maps onto |
+| --- | ---: | --- |
+| `engine.asm` | 2,848 | boot IPL that loads at `$4000-$5FFF` — ScummVM loads files instead |
+| `dialogue.asm` | 2,516 | the ADV interpreter — the one part with no Mega CD equivalent to reuse verbatim |
+| `music_engine.asm` | 2,121 | PSG + ADPCM driver — ScummVM's mixer, as `sound_device_scd` (2,304) is Sega CD hardware |
+| `main.asm` | 364 | BIOS/CD glue and BRAM saves — `SaveFileManager` |
+
+`Observed`: 109 VCE and 88 VDC references in `scene5.asm` alone, and 43 VDC references in
+`engine.asm`, are the PCE video chip being programmed directly; `palette_scd` and `animator_scd`
+are the Mega CD backends of the same abstraction, so this becomes a PCE backend rather than a
+new subsystem.
+
+`Observed`: the script opcode set is **not hardcoded in NovelVM** — `script.cpp` builds its
+table from the disc's own `funcTbl` (`_opcodes.push_back(ScriptEngineOpcode(in[0], in[1], …))`),
+so both the opcode list and its operand lengths come from game data. That means the PCE release
+brings its own table, and its scripts will run through the same interpreter if the PCE table is
+a subset — which the source is consistent with but does not prove: the text/display dispatcher
+in `dialogue.asm` handles eight control codes (`F8`, `F9`, `FB`, `FC`, `FD`, `FE`, `20`, and a
+tile index), a smaller set than the Mega CD scripts use. Verifying it properly needs the Mega CD
+script tables, which are not in the local library (the only Mega CD disc here is Ranma 1-2).
+
+`Observed`: the repository disassembles **one scene** (`scene5.asm`, 3,833 lines), not the full
+game, so it cannot answer whether the PCE build has scenes the Mega CD build lacks. What it does
+show is the shape a PCE backend would take: scene table, bitmap loader, text window, dialogue
+dispatch.
+
+`Inferred`: the new work is a few thousand lines — a PCE `text`/`scene`/`palette` backend plus
+the PCE opcode and scene-table handling, reusing the existing action, script, UI and animator
+framework. It rests on the two releases being the same game with different presentation
+hardware, which the module-by-module mapping supports but does not establish on its own.
 
 ### A GBA decomp overstates the port by a fifth
 
@@ -252,60 +294,72 @@ closest readable analogue to a visual novel's command VM, and because the line b
 two genres is thin: Golden Sun, Dragon Quest and Final Fantasy are dialogue-driven state
 machines with battle systems attached.
 
-Port cost here is **everything that is game logic, written in C or still in assembly**, after
-subtracting the layers another project already provides. Assembly is not excluded: a function
-that only exists as `.s` still has to be documented and written, so it costs the same as the
-same function in C. Cheapest first:
+Port cost here is not a line sum. Each of the twelve repositories was read, not counted:
+the question is how much of the tree a port has to *write*, which depends on whether a given
+thousand lines are a game system, a data table, per-scene content, or a listing that the linker
+filled with whatever fitted in a 16 KB bank. Line counts are still shown, because they say where
+to look, but the ranking column is a judged estimate.
 
-| Project | Platform | Port cost (C + assembly) | — of which script/event VM | In C | In assembly | Dropped as audio/render/SDK/data/tooling |
+| Project | Platform | Port cost (judged) | — of which script/event VM | In C | In assembly | Dropped as audio/render/SDK/data/tooling |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Final Fantasy VII | PS1 | 81,687 | 7,514 | 80,971 | 716 | 10.3 % |
-| Legend of Mana | PS1 | 131,243 | 15,917 | 131,243 | 0 | 26.8 % |
-| Final Fantasy Tactics | PS1 | 146,812 | 40,170 | 146,786 | 26 | 30.0 % |
-| Final Fantasy VIII | PS1 | 152,472 | 3,126 | 151,305 | 1,167 | 17.4 % |
-| Mother 3 | GBA | 165,729 | 5,161 | 28,811 | 136,918 | 98.2 % |
-| Kingdom Hearts: Chain of Memories | GBA | 180,771 | 18,834 | 175,017 | 5,754 | 70.3 % |
-| Dragon Quest IV | NDS | 183,860 | 25,829 | 181,279 | 2,581 | 11.8 % |
-| Fire Emblem: Binding Blade | GBA | 485,671 | 27,166 | 154,073 | 331,598 | 72.8 % |
-| Fire Emblem: Sacred Stones | GBA | 529,567 | 45,785 | 220,536 | 309,031 | 71.0 % |
-| Paper Mario | N64 | 599,895 | 27,079 | 596,269 | 3,626 | 37.2 % |
-| Golden Sun 1 + 2 (`alchemy`) | GBA | 642,421 | 61,729 | 611,177 | 31,244 | 56.6 % |
-| Mario & Luigi: Superstar Saga | GBA | 1,510,016 | 5,304 | 31,544 | 1,478,472 | 97.9 % |
+| Mother 3 | GBA | ~14,000 | 5,161 | 28,811 | 136,918 | 98.2 % |
+| Final Fantasy VII | PS1 | ~50,000 | 7,514 | 80,971 | 716 | 10.3 % |
+| Final Fantasy VIII | PS1 | ~65,000 | 3,126 | 151,305 | 1,167 | 17.4 % |
+| Fire Emblem: Binding Blade | GBA | ~100,000 | 27,166 | 154,073 | 331,598 | 72.8 % |
+| Legend of Mana | PS1 | ~110,000 | 15,917 | 131,243 | 0 | 26.8 % |
+| Dragon Quest IV | NDS | ~120,000 | 25,829 | 181,279 | 2,581 | 11.8 % |
+| Final Fantasy Tactics | PS1 | ~130,000 | 40,170 | 146,786 | 26 | 30.0 % |
+| Kingdom Hearts: Chain of Memories | GBA | ~135,000 | 18,834 | 175,017 | 5,754 | 70.3 % |
+| Fire Emblem: Sacred Stones | GBA | ~140,000 | 45,785 | 220,536 | 309,031 | 71.0 % |
+| Mario & Luigi: Superstar Saga | GBA | ~165,000 | 5,304 | 31,544 | 1,478,472 | 97.9 % |
+| Paper Mario | N64 | ~350,000 | 27,079 | 596,269 | 3,626 | 37.2 % |
+| Golden Sun 1 + 2 (`alchemy`) | GBA | ~400,000 | 61,729 | 611,177 | 31,244 | 56.6 % |
 
-`Observed` (line counts); the Golden Sun row covers both games in one repository, and its
-`text/` directories are counted as tooling because they are translation source, not code.
+`Observed` (line counts and tree contents); `Inferred` (the judged column). Judged figures are
+rounded to the nearest 5,000 and carry the uncertainty described below.
 
-Four things the table says that the visual-novel numbers do not:
+What reading the trees changed, compared with ranking by C-plus-assembly:
 
-`Observed`: **the top of the ranking is PS1, not GBA.** The three cheapest projects are
-Final Fantasy VII (81,687), Legend of Mana (131,243) and Final Fantasy Tactics (146,812) —
-each a complete game's logic, cheaper than most of the visual-novel engines in the table
-above. The GBA titles look cheaper only while their assembly is ignored: Fire Emblem 8 is 41 %
-assembly and Binding Blade 59 %, and Mother 3 is 136,918 lines of assembly against 28,811
-lines of C.
+`Observed`: **most of the GBA assembly is data.** Mother 3's 136,918 lines are largely vtables:
+`data/vtables.s` is 101,177 lines of `.word` symbol rows, and `asm/monsterImplTmp.s` holds 306
+instruction lines against 21,098 `.word`/`.byte`/`.short`. Fire Emblem 8's 309,031 are 228,314
+lines of `banim_frame_oam` tables plus voicegroups and `.incbin` image tables; only `arm.s` and
+`arm_call.s` are code. Binding Blade is the same machine: 136 k of banim, 127.6 k of sound and
+73.4 k of glyph/banim tables. That is why Mother 3 falls from a nominal 165,729 to ~14,000 and
+both Fire Emblems to six figures.
 
-`Observed`: **Mario & Luigi is the outlier in both directions.** 1,478,472 assembly lines for a
-GBA game is far more than the title can plausibly contain, so that figure is an upper bound and
-the project's real cost is somewhere below it; it is left in the table unsmoothed rather than
-quietly adjusted.
+`Observed`: **Mario & Luigi is the opposite case and stays expensive.** Its 1,478,472 assembly
+lines are 54 % raw `.byte` blobs (`data083BA4FC.s` is 598,291 `.byte` lines) but the remainder is
+real Thumb code — 510,847 instructions across 6,292 functions, only 11 % decompiled. Documenting
+and rewriting that is genuine work, so ~165,000 rather than the ~31,000 its C suggests.
 
-`Observed`: **the interpreter is small even in a large game.** Every one of these lands
-between 3 k and 62 k lines of script/event machinery — Final Fantasy VIII's field scripting is
-3,126 lines, Legend of Mana's 15,917, and Golden Sun's two-game VM is 61,729 including its
-message and text-window layer. The rest of the port cost is content and gameplay: Golden Sun's
-549 k gameplay lines are almost entirely per-scene files (`trial_road.c`, `kibombo.c`,
-`venus_lighthouse.c` …), which a port reformats rather than writes.
+`Observed`: **Golden Sun is the most expensive and it is content.** Of its 611,177 "engine" C
+lines, ~365,000 are per-scene and per-effect: `scene/` is 282,077 lines of 98 + 109 per-location
+files writing cutscenes as C calls (`fdScriptShowMessage(ACTOR_GIRL_JEALOUS_OF_GARET, 0)`), and
+`battle_effect/` is a further 83,300 lines of psynergy choreography. The reusable systems —
+field, script command set, battle, window, menu, game state — are ~215,000. A port reformats the
+scene files rather than inventing them, which is why the estimate is ~400,000 and not 600,000.
 
-`Observed`: **dropping the replaceable layers moves the number much further than in the VN
-set**, up to 98 % for the projects that ship their audio as generated data — Mother 3's
-`sound/` directory alone is 1,078,016 lines of sequences and samples, and it is exactly the
-kind of thing an M4A implementation replaces.
+`Observed`: **Final Fantasy VIII's 151 k is mostly stubs.** 120,027 lines sit in `src/effect` as
+362 per-battle overlays whose bodies are `INCLUDE_ASM` or empty (`effect_075.c`: 1,159 lines,
+331 `INCLUDE_ASM`, 329 empty stubs). Real matched C is ~70,000, and the effect layer is better
+reimplemented generically on ScummVM's primitives than transcribed.
 
-`Inferred`: the same component-reuse argument that removes M4A from the Ace Attorney ports
-applies to the rest of the console audio: `poryaaaa`'s PSG core is MPL-2.0 code taken from
-mGBA, which shows the pattern works for GBA/DS, and PS1/PS2 SPU and libsd playback is
-conventionally lifted from an emulator core the same way. That reuse has to be checked per
-core before it is relied on; nothing in the table above assumes it beyond audio.
+`Observed`: **the interpreter is small everywhere.** 3,126 lines for Final Fantasy VIII's field
+scripting, 7,514 for VII's opcode dispatch, 15,917 for Legend of Mana, 27,166 for Binding
+Blade's event system, 61,729 for Golden Sun's two-game VM including its text-window layer.
+
+`Observed`: **dropping replaceable layers goes much further than in the VN set** — up to 98 % for
+projects that ship audio as generated data. Mother 3's `sound/` alone is 1,078,016 lines of
+sequences and samples, exactly what an M4A implementation replaces; Golden Sun ships its songs as
+`.mid` so ScummVM's synthesisers play them and its 378-line sound layer disappears.
+
+`Inferred`: the component-reuse argument that removed M4A from the Ace Attorney ports extends to
+the rest of the console audio — `poryaaaa`'s PSG core is MPL-2.0 code taken from mGBA, which
+shows the pattern works on GBA/DS, and PS1/PS2 SPU and libsd playback is conventionally lifted
+from an emulator core. That has to be checked per core; nothing above assumes it beyond audio.
+Dragon Quest IV is the exception in the other direction: DS NNS/mp2k playback has no
+licence-compatible reimplementation that was found, so its audio should be budgeted as work.
 
 ## Cross-check: source lines versus shipped machine code
 
