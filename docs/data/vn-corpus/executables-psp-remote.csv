@@ -1,0 +1,4 @@
+file,format,total,code,text,rodata,data,bss,imports,signals
+psp-remote/haruhi/SYSDIR/EBOOT.BIN,ELF,1706124,872236,871092,0,414132,0,,middleware:CRI ADX
+psp-remote/madoka/SYSDIR/EBOOT.BIN,ELF,3260116,2700284,2698268,0,553236,0,,middleware:CRI ADX
+psp-remote/oreimo1-eboot.bin,ELF,3524608,2139688,2138032,127636,361553,367809,,middleware:CRI ADX;note:english-patched-copy
