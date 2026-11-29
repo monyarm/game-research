@@ -265,6 +265,10 @@ it interleaves sprite/OAM management with the animation state machine. A port ke
 state machine and drops the OAM half, so the true "written" figure is a little below the
 table rather than above it.
 
+`Observed`: a third Ace Attorney disassembly exists — `atasro2/pwaa3demo`, a full
+disassembly of the GameCube kiosk demo. It is a demo rather than a shipped game and is not
+counted here.
+
 `Observed`: the large assembly files are data, not code. AA2's `rodata/sound.s` is 115,141
 lines of M4A voicegroups and sample `incbin`s emitted through `asm/macros/music_voice.inc`,
 and `data/graphics.s` is the same trick for graphics — which is why the earlier
@@ -681,6 +685,20 @@ no public source at all — the majority of the 113 open issues.
   where applicable; the section measurements are of the executable, not of the archive.
 
 ## Reproducing
+
+### Finding the projects: an index that no longer exists
+
+Enumerating decompilations is the part with no stable source. `decomp.dev` ran the de-facto
+index and shut it down; the last crawl before that is archived at
+`web.archive.org/web/20261006030736/https://decomp.dev/projects` and lists **220 projects**:
+GameCube 47, Wii 30, PlayStation 2 28, PlayStation 27, Nintendo 64 22, Windows 20, Game Boy
+Advance 17, Nintendo DS 12, Xbox 360 7, Switch 6, Xbox 2, PlayStation Portable 1. `Observed`.
+Each row carried live progress, which is how Golden Sun (89.93 % fully linked), Sacred Stones
+(99.76 %) and Tactics (100 %) were pinned before cloning.
+
+`unbaked.games` is the other enumeration route — its sitemap has 6,101 game slugs and each page
+names the project attached to that title, but it carries no progress figures. GitHub search is
+the third, and the only one that finds projects nobody indexed.
 
 `tools/vn-corpus/` holds the scripts used:
 
