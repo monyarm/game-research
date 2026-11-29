@@ -1,0 +1,13 @@
+project,target,platform,licence,matched,total,asm,engine_c,script_vm,droppable,droppable_pct,url
+golden-sun-alchemy,Golden Sun 1+2,GBA,none,89.9%,1408084,31244,611177,61729,796907,56.6,https://github.com/PascalPixel/alchemy
+fire-emblem-8u,Fire Emblem: The Sacred Stones,GBA,none,99.8%,759648,309031,220536,45785,539112,71.0,https://github.com/FireEmblemUniverse/fireemblem8u
+fire-emblem-6j,Fire Emblem: Binding Blade,GBA,none,,567027,331598,154073,27166,412954,72.8,https://github.com/FireEmblemUniverse/fireemblem6j
+kh-com,Kingdom Hearts: Chain of Memories,GBA,CC0-1.0,100%,588340,5754,175017,18834,413323,70.3,https://github.com/Pheenoh/khcom
+mlss,Mario & Luigi: Superstar Saga,GBA,none,11.0%,1513933,1478472,31544,5304,1482331,97.9,https://github.com/jellees/mlss
+dq4,Dragon Quest IV,NDS,none,matching,205631,2581,181279,25829,24352,11.8,https://github.com/GoldieLeGenie/DQIV-DECOMP
+ff7,Final Fantasy VII,PS1,AGPL-3.0,43.3%,90286,716,80971,7514,9315,10.3,https://github.com/Xeeynamo/ff7-decomp
+legend-of-mana,Legend of Mana,PS1,MIT,100%,179414,0,131243,15917,48171,26.8,https://github.com/celophi/lom-decomp
+ff8,Final Fantasy VIII,PS1,CC0-1.0,63.8%,183068,1167,151305,3126,31763,17.4,https://github.com/roengstrom/ff8-decomp
+fft,Final Fantasy Tactics,PS1,none,,209623,26,146786,40170,62837,30.0,https://github.com/adamrt/fft_decomp
+paper-mario,Paper Mario,N64,none,matching,950204,3626,596269,27079,353935,37.2,https://github.com/pmret/papermario
+mother-3,Mother 3,GBA,none,sha1,1598695,136918,28811,5161,1569869,98.2,https://github.com/Kurausukun/mother3

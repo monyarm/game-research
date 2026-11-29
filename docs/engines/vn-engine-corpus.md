@@ -30,9 +30,11 @@ measurements instead of guesses.
 
 Two independent data sets are combined:
 
-1. **Source side** — 29 public projects that either *are* a visual novel engine
+1. **Source side** — 41 public projects: 29 that either *are* a visual novel engine
    (released source or a port) or *reimplement* one (a playable rewrite, or a matching
-   decompilation that reproduces the original binary function by function).
+   decompilation that reproduces the original binary function by function), plus 12
+   console JRPG decompilations measured the same way because their script interpreters
+   are the closest readable analogue to a visual novel's command VM.
 2. **Binary side** — the shipped executables of the games actually sitting in the local
    and remote libraries: **26 executables (13 PlayStation 2, 11 PSP, 2 Windows)** measured
    section by section, plus size-only records for the cartridge and disc platforms where
@@ -212,6 +214,57 @@ that a ScummVM target deletes, another 2–3 % to be save UI that NovelVM replac
 remaining ~75–80 % to be the script VM plus gameplay processes — the same shape as the two
 measured decompositions, whose save-and-display share lands at 20.4 % and 15.5 %
 respectively. That is a budgeting rule, not a measurement, and is labelled as such.
+
+### JRPG sources: the interpreter is the cheap part
+
+Twelve console JRPG decompilations were measured the same way (`jrpg-bucket.py`, same tokei
+pass, same rule table). They matter here because their script/event interpreters are the
+closest readable analogue to a visual novel's command VM, and because the line between the
+two genres is thin: Golden Sun, Dragon Quest and Final Fantasy are dialogue-driven state
+machines with battle systems attached.
+
+| Project | Platform | Engine C | — of which script/event VM | Still in assembly | Dropped as audio/render/SDK/data/tooling |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Golden Sun 1 + 2 (`alchemy`) | GBA | 611,177 | 61,729 | 31,244 | 56.6 % |
+| Paper Mario | N64 | 596,269 | 27,079 | 3,626 | 37.2 % |
+| Fire Emblem: Sacred Stones | GBA | 220,536 | 45,785 | 309,031 | 71.0 % |
+| Dragon Quest IV | NDS | 181,279 | 25,829 | 2,581 | 11.8 % |
+| Kingdom Hearts: Chain of Memories | GBA | 175,017 | 18,834 | 5,754 | 70.3 % |
+| Fire Emblem: Binding Blade | GBA | 154,073 | 27,166 | 331,598 | 72.8 % |
+| Final Fantasy VIII | PS1 | 151,305 | 3,126 | 1,167 | 17.4 % |
+| Final Fantasy Tactics | PS1 | 146,786 | 40,170 | 26 | 30.0 % |
+| Legend of Mana | PS1 | 131,243 | 15,917 | 0 | 26.8 % |
+| Final Fantasy VII | PS1 | 80,971 | 7,514 | 716 | 10.3 % |
+| Mario & Luigi: Superstar Saga | GBA | 31,544 | 5,304 | 1,478,472 | 97.9 % |
+| Mother 3 | GBA | 28,811 | 5,161 | 136,918 | 98.2 % |
+
+`Observed` (line counts); the Golden Sun row covers both games in one repository.
+
+Three things the table says that the visual-novel numbers do not:
+
+`Observed`: **an unimplemented function in assembly is not a discount.** Fire Emblem 8 is
+41 % assembly and Binding Blade 59 % — those functions exist, they are simply not readable C
+yet. The same applies to Mario & Luigi (1.48 M assembly lines against 31 k of C) and Mother 3.
+Ranking these projects by "engine C" ranks how much has been *decompiled*, not how much a port
+would cost.
+
+`Observed`: **the interpreter is small even in a large game.** Every one of these lands
+between 3 k and 62 k lines of script/event machinery — Final Fantasy VIII's field scripting is
+3,126 lines, Legend of Mana's 15,917, and Golden Sun's two-game VM is 61,729 including its
+message and text-window layer. The rest of "engine C" is content and gameplay: Golden Sun's
+549 k gameplay lines are almost entirely per-scene files (`trial_road.c`, `kibombo.c`,
+`venus_lighthouse.c` …), which a port reformats rather than writes.
+
+`Observed`: **dropping the replaceable layers moves the number much further than in the VN
+set**, up to 98 % for the projects that ship their audio as generated data — Mother 3's
+`sound/` directory alone is 1,078,016 lines of sequences and samples, and it is exactly the
+kind of thing an M4A implementation replaces.
+
+`Inferred`: the same component-reuse argument that removes M4A from the Ace Attorney ports
+applies to the rest of the console audio: `poryaaaa`'s PSG core is MPL-2.0 code taken from
+mGBA, which shows the pattern works for GBA/DS, and PS1/PS2 SPU and libsd playback is
+conventionally lifted from an emulator core the same way. That reuse has to be checked per
+core before it is relied on; nothing in the table above assumes it beyond audio.
 
 ## Cross-check: source lines versus shipped machine code
 
@@ -481,6 +534,8 @@ Working from the measured engine-logic numbers, not from repository size:
 | Persona (PS2) | 511k / 443k (matching decomps) | the outlier: a full RPG, not a VN |
 | Cing (DS) | 127k | — |
 | Capcom AA (GBA) | 22k (AA1) / 34k (AA2) after dropping M4A, display and save plumbing | smallest console port here; script VM is only 3k of it |
+| Golden Sun 1+2 (GBA) | 611k engine C, of which 62k script VM | largest decompiled game measured; the rest is per-scene content |
+| Paper Mario (N64) | 596k engine C, of which 27k script VM | 16k-line EVT VM is the smallest self-contained event VM found |
 | VileVN (TLove) | 24k | 23.7k lines of Hex-Rays output excluded |
 | Nitroplus/Soalo/HoneyBee | no public engine source | measured only from binaries |
 
@@ -543,6 +598,10 @@ no public source at all — the majority of the 113 open issues.
   signal match. It parses section headers directly, so it does not need `objdump` (which
   has no MIPS target on the machine used here).
 - `make-tables.py [RAW]` — assembles the committed CSVs from the raw bucket output.
+- `jrpg-bucket.py REPO [--detail] [--json OUT.csv]` — the same bucketing for the twelve
+  console JRPG decompilations, with `asm`, `sdk`, `audio`, `render`, `libc` and generated
+  data tables separated out. The `asm` bucket is *not* a saving: in a matching decompilation
+  it is game code that has not been decompiled yet.
 - `docs/data/vn-corpus/scummvm-engines.csv` — the per-engine breakdown of the local
   ScummVM checkout, one row per `engines/` subdirectory that contains code, from the same
   tokei run.
