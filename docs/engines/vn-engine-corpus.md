@@ -151,6 +151,68 @@ SDL or libretro rather than against ScummVM's `common/`, yet they arrive at the 
 distribution — which is the strongest evidence that the 15k–45k band is a property of the
 problem, not of these particular codebases.
 
+### A GBA decomp overstates the port by a fifth
+
+The two Ace Attorney decompositions are the only GBA engines in the source corpus, and they
+are useful precisely because their hardware layer is replaceable in a way the PS2 titles'
+is not: the sound engine is a known, separately licensed component, the video hardware maps
+onto SDL, and saving is better done NovelVM-native than emulated. Splitting the `src/` tree
+by hand:
+
+| | Ace Attorney 1 (`pwaa1`) | Ace Attorney 2 (`pwaa2`) |
+| --- | ---: | ---: |
+| `src/` lines (C, asm, headers) | 27,506 | 40,750 |
+| Nintendo M4A sound engine | 3,383 | 3,426 |
+| GBA display setup (`bg.c`, `bg3.c`) | 1,487 | 2,106 |
+| boot / BIOS / SRAM saving | 735 | 764 |
+| **lines a port actually writes** | **21,901** | **34,454** |
+| — of which script VM | 2,705 | 3,284 |
+| — of which gameplay | 18,744 | 28,770 |
+
+`Observed` (line counts, `tokei`); the bucket assignment is by file, and the two files where
+the split is imperfect are noted below.
+
+`Observed`: **M4A is a licensable component, not a rewrite.** `huderlem/poryaaaa` is an MIT
+synthesiser that emulates the GBA m4a engine (two sub-files are MPL-2.0 and LGPL-2.1, both
+fine for a GPLv3 project); `JidouGhost-TL/m4a-rs` is a clean-room Rust history of the same
+driver; `ipatix/m4a2s` (GPLv3) extracts sequences and voicegroups. So the 3,383 / 3,426
+lines of `m4a.c`, `m4a_1.s`, `m4a_tables.c` and `sound.c` do not have to be written. Note
+that the music itself still has to be *converted* — the retail build compiles `.mid` sources
+into M4A sequences at build time (`songs.mk`), so a port either plays the M4A banks through
+one of the above or converts them once.
+
+`Observed`: **the GBA hardware layer is about a fifth of the engine.** `bg.c` and `bg3.c`
+program the BG control registers, tilemaps and OAM directly; `crt0.s`, `libagbsyscall.s`
+and `agb_sram.c` are boot and cartridge-SRAM plumbing; `save_processes.c` is the game's own
+save-menu state machine, which NovelVM's `SaveFileManager` and save/load dialogs replace
+outright rather than emulate. Together that is 5,605 lines in AA1 and 6,296 in AA2.
+
+`Inferred`: `animation.c` (2,193 lines in AA1) is the one file where the split is not clean —
+it interleaves sprite/OAM management with the animation state machine. A port keeps the
+state machine and drops the OAM half, so the true "written" figure is a little below the
+table rather than above it.
+
+`Observed`: the large assembly files are data, not code. AA2's `rodata/sound.s` is 115,141
+lines of M4A voicegroups and sample `incbin`s emitted through `asm/macros/music_voice.inc`,
+and `data/graphics.s` is the same trick for graphics — which is why the earlier
+"115k lines of assembly" reading is an asset count, not a port cost.
+
+### GBA roms without a decompilation
+
+Only one GBA title in the library has no source: Love Hina Advance (8,388,608 B, header
+`ALHJ` / maker `9N`). It cannot be sized the same way. `Observed`: block entropy across the
+7.5 MB of payload sits at 6.9–7.2 bits per byte everywhere except a 256 KB zero tail, i.e.
+the ROM is compressed asset data throughout rather than "code then data", and a compressed
+block header scan finds millions of false positives. Code bytes are not recoverable without
+a full disassembly.
+
+What transfers is the *composition*, not the size. `Inferred`: for a GBA visual novel of
+this era, expect roughly 20 % of engine source to be M4A, display and boot/SRAM plumbing
+that a ScummVM target deletes, another 2–3 % to be save UI that NovelVM replaces, and the
+remaining ~75–80 % to be the script VM plus gameplay processes — the same shape as the two
+measured decompositions, whose save-and-display share lands at 20.4 % and 15.5 %
+respectively. That is a budgeting rule, not a measurement, and is labelled as such.
+
 ## Cross-check: source lines versus shipped machine code
 
 The Persona 4 decompilation compiles to the retail `SLUS_217.82`, which makes it a
@@ -418,7 +480,7 @@ Working from the measured engine-logic numbers, not from repository size:
 | Nitroplus | 5k (libnpengine, incomplete) | not a usable cost figure |
 | Persona (PS2) | 511k / 443k (matching decomps) | the outlier: a full RPG, not a VN |
 | Cing (DS) | 127k | — |
-| Capcom AA (GBA) | 30k + 115k asm (AA2) | asm-heavy |
+| Capcom AA (GBA) | 22k (AA1) / 34k (AA2) after dropping M4A, display and save plumbing | smallest console port here; script VM is only 3k of it |
 | VileVN (TLove) | 24k | 23.7k lines of Hex-Rays output excluded |
 | Nitroplus/Soalo/HoneyBee | no public engine source | measured only from binaries |
 
