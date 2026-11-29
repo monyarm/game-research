@@ -30,11 +30,12 @@ measurements instead of guesses.
 
 Two independent data sets are combined:
 
-1. **Source side** — 41 public projects: 29 that either *are* a visual novel engine
+1. **Source side** — 43 public projects: 29 that either *are* a visual novel engine
    (released source or a port) or *reimplement* one (a playable rewrite, or a matching
-   decompilation that reproduces the original binary function by function), plus 12
-   console JRPG decompilations measured the same way because their script interpreters
-   are the closest readable analogue to a visual novel's command VM.
+   decompilation that reproduces the original binary function by function), 2 retro-console
+   visual novel disassemblies, plus 12 console JRPG decompilations measured the same way
+   because their script interpreters are the closest readable analogue to a visual novel's
+   command VM.
 2. **Binary side** — the shipped executables of the games actually sitting in the local
    and remote libraries: **26 executables (13 PlayStation 2, 11 PSP, 2 Windows)** measured
    section by section, plus size-only records for the cartridge and disc platforms where
@@ -152,6 +153,34 @@ median of **16,593 lines per engine** and a mean of 35,494, with 80 of the 132 u
 SDL or libretro rather than against ScummVM's `common/`, yet they arrive at the same
 distribution — which is the strongest evidence that the 15k–45k band is a property of the
 problem, not of these particular codebases.
+
+### The console VN disassemblies are small, and mostly content
+
+A survey of retro-console visual novels turned up only two that ship a genuine
+engine source rather than a translation patch or a static recompilation. Both are
+assembly, and both are small:
+
+| Project | Platform | Engine (assembly) | Game script data | What it is |
+| --- | --- | ---: | ---: | --- |
+| Sakura Wars GB2 | Game Boy Color | 2,567 | 109,866 | disassembly plus script extraction/rebuild tooling |
+| Snatcher | PC Engine CD | 7,849 | 3,833 scene + 1,135 dialogue | annotated HuC6280 disassembly of the ADV interpreter |
+
+The engine is tiny because there is almost nothing between the script and the
+hardware: text windows, a command interpreter, and a bitmap loader. The *content*
+is 14–43 times the size of the engine, which is the opposite ratio from the
+source-driven engines above and the reason a port of these is mostly data
+conversion. Neither figure should be compared directly with the C numbers in the
+previous table: 7,849 lines of 8-bit assembly and 7,849 lines of C are not the same
+amount of work, and the scene files are script text, not code.
+
+For the rest of the console VN catalogue the source does not exist in a usable form.
+Searched across the decompilation indexes, GitHub and the game lists, and as of
+2026-11-29 the only public material for Zero Escape 999/VLR, Time Hollow, Jake
+Hunter, Last Window, Trace Memory, Hotel Dusk's siblings, Famicom Detective Club,
+Portopia, Shin Onigashima, Sakura Wars on PlayStation, EVE Burst Error and the
+console versions of YU-NO is translation tooling, format notes, or static
+recompilations that emit machine-generated C. Those are documentation sources, not
+port scaffolds, and none of them are counted here.
 
 ### A GBA decomp overstates the port by a fifth
 
