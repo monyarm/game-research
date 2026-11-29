@@ -215,7 +215,7 @@ remaining ~75–80 % to be the script VM plus gameplay processes — the same sh
 measured decompositions, whose save-and-display share lands at 20.4 % and 15.5 %
 respectively. That is a budgeting rule, not a measurement, and is labelled as such.
 
-### JRPG sources: the interpreter is the cheap part
+### JRPG sources, ranked by port cost
 
 Twelve console JRPG decompilations were measured the same way (`jrpg-bucket.py`, same tokei
 pass, same rule table). They matter here because their script/event interpreters are the
@@ -223,35 +223,47 @@ closest readable analogue to a visual novel's command VM, and because the line b
 two genres is thin: Golden Sun, Dragon Quest and Final Fantasy are dialogue-driven state
 machines with battle systems attached.
 
-| Project | Platform | Engine C | — of which script/event VM | Still in assembly | Dropped as audio/render/SDK/data/tooling |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Golden Sun 1 + 2 (`alchemy`) | GBA | 611,177 | 61,729 | 31,244 | 56.6 % |
-| Paper Mario | N64 | 596,269 | 27,079 | 3,626 | 37.2 % |
-| Fire Emblem: Sacred Stones | GBA | 220,536 | 45,785 | 309,031 | 71.0 % |
-| Dragon Quest IV | NDS | 181,279 | 25,829 | 2,581 | 11.8 % |
-| Kingdom Hearts: Chain of Memories | GBA | 175,017 | 18,834 | 5,754 | 70.3 % |
-| Fire Emblem: Binding Blade | GBA | 154,073 | 27,166 | 331,598 | 72.8 % |
-| Final Fantasy VIII | PS1 | 151,305 | 3,126 | 1,167 | 17.4 % |
-| Final Fantasy Tactics | PS1 | 146,786 | 40,170 | 26 | 30.0 % |
-| Legend of Mana | PS1 | 131,243 | 15,917 | 0 | 26.8 % |
-| Final Fantasy VII | PS1 | 80,971 | 7,514 | 716 | 10.3 % |
-| Mario & Luigi: Superstar Saga | GBA | 31,544 | 5,304 | 1,478,472 | 97.9 % |
-| Mother 3 | GBA | 28,811 | 5,161 | 136,918 | 98.2 % |
+Port cost here is **everything that is game logic, written in C or still in assembly**, after
+subtracting the layers another project already provides. Assembly is not excluded: a function
+that only exists as `.s` still has to be documented and written, so it costs the same as the
+same function in C. Cheapest first:
 
-`Observed` (line counts); the Golden Sun row covers both games in one repository.
+| Project | Platform | Port cost (C + assembly) | — of which script/event VM | In C | In assembly | Dropped as audio/render/SDK/data/tooling |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Final Fantasy VII | PS1 | 81,687 | 7,514 | 80,971 | 716 | 10.3 % |
+| Legend of Mana | PS1 | 131,243 | 15,917 | 131,243 | 0 | 26.8 % |
+| Final Fantasy Tactics | PS1 | 146,812 | 40,170 | 146,786 | 26 | 30.0 % |
+| Final Fantasy VIII | PS1 | 152,472 | 3,126 | 151,305 | 1,167 | 17.4 % |
+| Mother 3 | GBA | 165,729 | 5,161 | 28,811 | 136,918 | 98.2 % |
+| Kingdom Hearts: Chain of Memories | GBA | 180,771 | 18,834 | 175,017 | 5,754 | 70.3 % |
+| Dragon Quest IV | NDS | 183,860 | 25,829 | 181,279 | 2,581 | 11.8 % |
+| Fire Emblem: Binding Blade | GBA | 485,671 | 27,166 | 154,073 | 331,598 | 72.8 % |
+| Fire Emblem: Sacred Stones | GBA | 529,567 | 45,785 | 220,536 | 309,031 | 71.0 % |
+| Paper Mario | N64 | 599,895 | 27,079 | 596,269 | 3,626 | 37.2 % |
+| Golden Sun 1 + 2 (`alchemy`) | GBA | 642,421 | 61,729 | 611,177 | 31,244 | 56.6 % |
+| Mario & Luigi: Superstar Saga | GBA | 1,510,016 | 5,304 | 31,544 | 1,478,472 | 97.9 % |
 
-Three things the table says that the visual-novel numbers do not:
+`Observed` (line counts); the Golden Sun row covers both games in one repository, and its
+`text/` directories are counted as tooling because they are translation source, not code.
 
-`Observed`: **an unimplemented function in assembly is not a discount.** Fire Emblem 8 is
-41 % assembly and Binding Blade 59 % — those functions exist, they are simply not readable C
-yet. The same applies to Mario & Luigi (1.48 M assembly lines against 31 k of C) and Mother 3.
-Ranking these projects by "engine C" ranks how much has been *decompiled*, not how much a port
-would cost.
+Four things the table says that the visual-novel numbers do not:
+
+`Observed`: **the top of the ranking is PS1, not GBA.** The three cheapest projects are
+Final Fantasy VII (81,687), Legend of Mana (131,243) and Final Fantasy Tactics (146,812) —
+each a complete game's logic, cheaper than most of the visual-novel engines in the table
+above. The GBA titles look cheaper only while their assembly is ignored: Fire Emblem 8 is 41 %
+assembly and Binding Blade 59 %, and Mother 3 is 136,918 lines of assembly against 28,811
+lines of C.
+
+`Observed`: **Mario & Luigi is the outlier in both directions.** 1,478,472 assembly lines for a
+GBA game is far more than the title can plausibly contain, so that figure is an upper bound and
+the project's real cost is somewhere below it; it is left in the table unsmoothed rather than
+quietly adjusted.
 
 `Observed`: **the interpreter is small even in a large game.** Every one of these lands
 between 3 k and 62 k lines of script/event machinery — Final Fantasy VIII's field scripting is
 3,126 lines, Legend of Mana's 15,917, and Golden Sun's two-game VM is 61,729 including its
-message and text-window layer. The rest of "engine C" is content and gameplay: Golden Sun's
+message and text-window layer. The rest of the port cost is content and gameplay: Golden Sun's
 549 k gameplay lines are almost entirely per-scene files (`trial_road.c`, `kibombo.c`,
 `venus_lighthouse.c` …), which a port reformats rather than writes.
 
@@ -534,8 +546,8 @@ Working from the measured engine-logic numbers, not from repository size:
 | Persona (PS2) | 511k / 443k (matching decomps) | the outlier: a full RPG, not a VN |
 | Cing (DS) | 127k | — |
 | Capcom AA (GBA) | 22k (AA1) / 34k (AA2) after dropping M4A, display and save plumbing | smallest console port here; script VM is only 3k of it |
-| Golden Sun 1+2 (GBA) | 611k engine C, of which 62k script VM | largest decompiled game measured; the rest is per-scene content |
-| Paper Mario (N64) | 596k engine C, of which 27k script VM | 16k-line EVT VM is the smallest self-contained event VM found |
+| Golden Sun 1+2 (GBA) | 642k lines of game logic (611k C + 31k assembly), of which 62k script VM | most expensive decompiled source measured; the rest is per-scene content |
+| Paper Mario (N64) | 600k lines of game logic, of which 27k script VM | 16k-line EVT VM is the smallest self-contained event VM found |
 | VileVN (TLove) | 24k | 23.7k lines of Hex-Rays output excluded |
 | Nitroplus/Soalo/HoneyBee | no public engine source | measured only from binaries |
 
