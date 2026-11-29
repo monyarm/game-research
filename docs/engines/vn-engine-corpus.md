@@ -37,7 +37,7 @@ Two independent data sets are combined:
    because their script interpreters are the closest readable analogue to a visual novel's
    command VM.
 2. **Binary side** — the shipped executables of the games actually sitting in the local
-   and remote libraries: **26 executables (13 PlayStation 2, 11 PSP, 2 Windows)** measured
+   and remote libraries: **27 executables (13 PlayStation 2, 12 PSP, 2 Windows)** measured
    section by section, plus size-only records for the cartridge and disc platforms where
    no separable executable exists.
 
@@ -502,7 +502,7 @@ four ship plain ELFs already (their `BOOT.BIN` files are zero-filled placeholder
 | Tiger & Bunny - Hero's Day | `NPJH50753` | `EBOOT.BIN` | 4,758,624 | 632,692 | 340,312 | 3,618,901 | — | ≈63,000 |
 | Evangelion: Koutetsu Girl Friend 2nd | — | `EBOOT.BIN` | 395,492 | 348,060 | 0 | 42,740 | — | ≈35,000 |
 
-Two further titles existed only as PSP disc images and were unpacked the same way
+Three further titles existed only as PSP disc images and were unpacked the same way
 (`chdman`, then 7-Zip on `PSP_GAME/SYSDIR`):
 
 | Title | Executable | Total | Code | data | Middleware found | ≈ LOC (10 B/line) |
